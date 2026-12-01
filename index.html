@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>療癒系俄羅斯方塊 · Mindful Tetris</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +28,14 @@
       padding: 0;
       font-family: 'Zen Maru Gothic', 'Plus Jakarta Sans', 'PingFang TC', sans-serif;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
     body {
@@ -37,14 +45,15 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 30px 16px;
+      min-height: 100dvh;
+      padding: 24px 16px;
     }
 
     .main-wrapper {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
       width: 100%;
       max-width: 820px;
     }
@@ -54,7 +63,7 @@
     }
 
     .game-header h1 {
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       font-weight: 700;
       letter-spacing: 2px;
       color: #2c3e50;
@@ -83,7 +92,90 @@
       box-shadow: var(--card-shadow);
       width: 100%;
       justify-content: center;
+      align-items: flex-start;
       flex-wrap: wrap;
+    }
+
+    .play-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* 行動版頂部整合狀態列（預設桌機隱藏） */
+    .mobile-topbar {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+
+    .mobile-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 58px;
+    }
+
+    .mobile-stat span.lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .mobile-stat span.val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-deep);
+      line-height: 1.1;
+    }
+
+    .mobile-next-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 4px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mobile-next-wrap span.lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      writing-mode: vertical-rl;
+      letter-spacing: 1px;
+    }
+
+    #next-mobile {
+      display: block;
+      width: 44px;
+      height: 44px;
+    }
+
+    .mobile-quick-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
     }
 
     .game-area {
@@ -91,6 +183,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      touch-action: none;
     }
 
     #tetris {
@@ -99,6 +192,97 @@
       background: #fafbfd;
       box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.03), 0 10px 25px -5px rgba(148, 163, 184, 0.15);
       display: block;
+      touch-action: none;
+    }
+
+    /* 暫停與懸停狀態提示浮層 */
+    .canvas-badge {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(71, 104, 130, 0.88);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+
+    .canvas-badge.visible {
+      opacity: 1;
+    }
+
+    /* 行動版虛擬觸控手把 */
+    .touch-pad {
+      display: none;
+      width: 100%;
+      max-width: 340px;
+      flex-direction: column;
+      gap: 8px;
+      touch-action: none;
+    }
+
+    .touch-pad.force-show {
+      display: flex;
+    }
+
+    .touch-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .t-btn {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-bottom: 3px solid rgba(148, 163, 184, 0.45);
+      border-radius: 16px;
+      height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      color: var(--accent-deep);
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 4px 10px rgba(100, 116, 139, 0.08);
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .t-btn .t-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .t-btn .t-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .t-btn.pressed,
+    .t-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .t-btn.hard-drop {
+      grid-column: span 4;
+      height: 42px;
+      flex-direction: row;
+      gap: 6px;
+      background: linear-gradient(135deg, #ffffff 0%, #eef4f9 100%);
     }
 
     .sidebar {
@@ -238,8 +422,8 @@
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: var(--accent);
       cursor: pointer;
@@ -248,7 +432,7 @@
     }
 
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
+      transform: scale(1.15);
       background: var(--accent-deep);
     }
 
@@ -277,6 +461,72 @@
       font-weight: 600;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
+
+    /* 手機與窄螢幕響應式配置（一屏免捲動體驗） */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+        align-items: flex-start;
+      }
+
+      .main-wrapper {
+        gap: 8px;
+      }
+
+      .game-header h1 {
+        font-size: 1.25rem;
+      }
+
+      .game-header p {
+        display: none;
+      }
+
+      .container {
+        padding: 12px;
+        border-radius: 22px;
+        gap: 10px;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .play-column {
+        width: 100%;
+        gap: 10px;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .touch-pad {
+        display: flex;
+      }
+
+      .sidebar {
+        width: 100%;
+        gap: 10px;
+      }
+
+      /* 行動版已整合至頂部狀態列，隱藏重複的桌機面板 */
+      .panel-score-next,
+      #btn-pause,
+      #btn-undo,
+      #btn-freeze,
+      #btn-toggle-pad,
+      .controls h2,
+      .key-hints {
+        display: none;
+      }
+
+      .panel.controls {
+        padding: 10px 14px;
+        border-radius: 14px;
+      }
+
+      .slider-group {
+        margin-top: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -288,9 +538,57 @@
   </div>
 
   <div class="container">
-    <div class="game-area">
-      <!-- 畫布設定 240x400 (12寬 x 20高，每格20px) -->
-      <canvas id="tetris" width="240" height="400"></canvas>
+    <div class="play-column">
+      <!-- 行動版頂部整合列 -->
+      <div class="mobile-topbar">
+        <div class="mobile-stat">
+          <span class="lbl">分數</span>
+          <span id="score-mobile" class="val">0</span>
+        </div>
+
+        <div class="mobile-next-wrap">
+          <span class="lbl">下一塊</span>
+          <canvas id="next-mobile" width="90" height="90"></canvas>
+        </div>
+
+        <div class="mobile-quick-actions">
+          <button id="m-btn-undo" class="icon-btn" title="回上一步" aria-label="回上一步">↩</button>
+          <button id="m-btn-freeze" class="icon-btn" title="靜止漂浮" aria-label="靜止漂浮">☁️</button>
+          <button id="m-btn-pause" class="icon-btn" title="暫停" aria-label="暫停">⏸</button>
+        </div>
+      </div>
+
+      <div class="game-area">
+        <!-- 畫布設定 240x400 (12寬 x 20高，每格20px，手機端透過 CSS 等比例縮放) -->
+        <canvas id="tetris" width="240" height="400"></canvas>
+        <div id="status-badge" class="canvas-badge"></div>
+      </div>
+
+      <!-- 虛擬觸控手把 -->
+      <div id="touch-pad" class="touch-pad" aria-label="觸控操作按鈕">
+        <div class="touch-row">
+          <button type="button" class="t-btn" data-action="left" aria-label="向左移動">
+            <span class="t-icon">◀</span>
+            <span class="t-lbl">左移</span>
+          </button>
+          <button type="button" class="t-btn" data-action="down" aria-label="緩慢下降">
+            <span class="t-icon">▼</span>
+            <span class="t-lbl">緩降</span>
+          </button>
+          <button type="button" class="t-btn" data-action="right" aria-label="向右移動">
+            <span class="t-icon">▶</span>
+            <span class="t-lbl">右移</span>
+          </button>
+          <button type="button" class="t-btn" data-action="rotate" aria-label="旋轉方塊">
+            <span class="t-icon">↻</span>
+            <span class="t-lbl">旋轉</span>
+          </button>
+        </div>
+        <button type="button" class="t-btn hard-drop" data-action="drop" aria-label="瞬落安放">
+          <span class="t-icon">⤓</span>
+          <span class="t-lbl" style="font-size: 0.8rem; color: var(--accent-deep);">瞬落安放（或畫布下滑）</span>
+        </button>
+      </div>
     </div>
 
     <div class="sidebar">
@@ -311,6 +609,7 @@
         <button id="btn-pause">暫停 (P) <span class="btn-icon">⏸</span></button>
         <button id="btn-undo">回上一步 (Z) <span class="btn-icon">↩</span></button>
         <button id="btn-freeze">靜止漂浮 (F) <span class="btn-icon">☁️</span></button>
+        <button id="btn-toggle-pad">虛擬手把切換 <span class="btn-icon">🎮</span></button>
 
         <div class="slider-group">
           <div class="slider-header">
@@ -325,7 +624,8 @@
         <strong>放鬆指南：</strong>
         <kbd>←</kbd> <kbd>→</kbd> 平移 · <kbd>↑</kbd> 旋轉<br>
         <kbd>↓</kbd> 緩降 · <kbd>Space</kbd> 瞬落安放<br>
-        <kbd>Z</kbd> 悔棋倒帶 · <kbd>F</kbd> 懸停沉思
+        <kbd>Z</kbd> 悔棋倒帶 · <kbd>F</kbd> 懸停沉思<br>
+        📱 手機支援下方按鍵與畫布滑動手勢
       </div>
     </div>
   </div>
@@ -336,13 +636,40 @@
   const context = canvas.getContext('2d');
   const nextCanvas = document.getElementById('next');
   const nextContext = nextCanvas.getContext('2d');
+  const nextMobileCanvas = document.getElementById('next-mobile');
+  const nextMobileContext = nextMobileCanvas.getContext('2d');
 
   const BLOCK_SIZE = 20;
   context.scale(BLOCK_SIZE, BLOCK_SIZE);
-  // nextCanvas 預設 90px，除以 18px 得到 5x5 的繪圖坐標系
   nextContext.scale(18, 18);
+  nextMobileContext.scale(18, 18);
 
-  // 升級版莫蘭迪／馬卡龍柔和色彩 palette
+  // 依據手機螢幕高度自動計算最佳畫布顯示尺寸，確保一屏完整顯示
+  function fitCanvasToViewport() {
+    if (window.innerWidth <= 768) {
+      const reservedHeight = 255; // 標題 + 頂部狀態列 + 虛擬手把 + 速度滑桿與邊距
+      const availHeight = Math.max(240, window.innerHeight - reservedHeight);
+      const availWidth = Math.min(window.innerWidth - 48, availHeight * 0.6);
+      const finalWidth = Math.floor(availWidth);
+      const finalHeight = Math.floor(finalWidth / 0.6);
+      canvas.style.width = finalWidth + 'px';
+      canvas.style.height = finalHeight + 'px';
+    } else {
+      canvas.style.width = '240px';
+      canvas.style.height = '400px';
+    }
+  }
+  window.addEventListener('resize', fitCanvasToViewport);
+  fitCanvasToViewport();
+
+  // 輕微觸覺震動回饋
+  function haptic(ms = 12) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch (e) {}
+    }
+  }
+
+  // 莫蘭迪／馬卡龍柔和色彩 palette
   const PALETTE = [
     null,
     { main: '#86a8b8', light: '#b3cbda', dark: '#638495' }, // I 霧藍
@@ -409,7 +736,7 @@
   const arena = createMatrix(12, 20);
 
   const player = {
-    pos: {x: 0, y: 0},
+    pos: { x: 0, y: 0 },
     matrix: null,
     next: null,
     score: 0,
@@ -441,6 +768,7 @@
 
   function undo() {
     if (historyStack.length === 0) return;
+    haptic(15);
     const previousState = JSON.parse(historyStack.pop());
     for (let y = 0; y < arena.length; ++y) {
       for (let x = 0; x < arena[y].length; ++x) {
@@ -457,6 +785,7 @@
 
   function arenaSweep() {
     let rowCount = 1;
+    let cleared = false;
     outer: for (let y = arena.length - 1; y >= 0; --y) {
       for (let x = 0; x < arena[y].length; ++x) {
         if (arena[y][x] === 0) continue outer;
@@ -466,7 +795,9 @@
       ++y;
       player.score += rowCount * 10;
       rowCount *= 2;
+      cleared = true;
     }
+    if (cleared) haptic(25);
     updateScore();
   }
 
@@ -483,12 +814,11 @@
     return false;
   }
 
-  // 繪製圓角方塊與細緻光影效果
   function drawRoundedBlock(ctx, x, y, colorIdx, isGhost = false) {
     const palette = PALETTE[colorIdx];
     const pad = 0.08;
     const size = 1 - pad * 2;
-    const radius = 0.22; // 圓角弧度
+    const radius = 0.22;
 
     ctx.save();
     ctx.translate(x + pad, y + pad);
@@ -501,23 +831,20 @@
       ctx.lineWidth = 0.08;
       ctx.setLineDash([0.15, 0.1]);
       ctx.stroke();
-      ctx.fillStyle = palette.light + '33'; // 20% 透明度填充
+      ctx.fillStyle = palette.light + '33';
       ctx.fill();
       ctx.restore();
       return;
     }
 
-    // 主體底色
     ctx.fillStyle = palette.main;
     ctx.fill();
 
-    // 內側上方細微高光層（增加陶瓷/微果凍立體感）
     ctx.beginPath();
     ctx.roundRect(0.06, 0.06, size - 0.12, (size - 0.12) * 0.45, [radius * 0.7, radius * 0.7, 0, 0]);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
     ctx.fill();
 
-    // 柔邊邊框
     ctx.beginPath();
     ctx.roundRect(0, 0, size, size, radius);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
@@ -527,7 +854,6 @@
     ctx.restore();
   }
 
-  // 背景微格線（點綴背景，提升空間感）
   function drawGrid(ctx, w, h) {
     ctx.save();
     ctx.strokeStyle = 'rgba(200, 215, 225, 0.25)';
@@ -547,7 +873,6 @@
     ctx.restore();
   }
 
-  // 計算 Ghost Piece 著陸點
   function getGhostPosition() {
     if (!player.matrix) return null;
     const ghost = {
@@ -562,13 +887,11 @@
   }
 
   function draw() {
-    // 柔和微白底色
     context.fillStyle = '#fbfcff';
     context.fillRect(0, 0, canvas.width, canvas.height);
 
     drawGrid(context, 12, 20);
 
-    // 繪製堆積區域
     arena.forEach((row, y) => {
       row.forEach((value, x) => {
         if (value !== 0) drawRoundedBlock(context, x, y, value);
@@ -576,7 +899,6 @@
     });
 
     if (player.matrix) {
-      // 繪製預測落點 (Ghost Piece)
       const ghostPos = getGhostPosition();
       if (ghostPos && ghostPos.y !== player.pos.y) {
         player.matrix.forEach((row, y) => {
@@ -588,7 +910,6 @@
         });
       }
 
-      // 繪製當前受控方塊
       player.matrix.forEach((row, y) => {
         row.forEach((value, x) => {
           if (value !== 0) {
@@ -599,9 +920,8 @@
     }
   }
 
-  function drawNext() {
-    nextContext.fillStyle = 'rgba(248, 250, 252, 0)';
-    nextContext.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+  function renderNextTo(ctx, targetCanvas) {
+    ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
     if (player.next) {
       const piece = createPiece(player.next);
       const offsetX = (5 - piece[0].length) / 2;
@@ -609,11 +929,16 @@
       piece.forEach((row, y) => {
         row.forEach((val, x) => {
           if (val !== 0) {
-            drawRoundedBlock(nextContext, x + offsetX, y + offsetY, val);
+            drawRoundedBlock(ctx, x + offsetX, y + offsetY, val);
           }
         });
       });
     }
+  }
+
+  function drawNext() {
+    renderNextTo(nextContext, nextCanvas);
+    renderNextTo(nextMobileContext, nextMobileCanvas);
   }
 
   function merge(arena, player) {
@@ -626,8 +951,9 @@
     });
   }
 
-  function playerDrop() {
+  function playerDrop(fromInput = false) {
     if (isPaused) return;
+    if (fromInput) haptic(8);
     saveState();
     player.pos.y++;
     if (collide(arena, player)) {
@@ -641,6 +967,7 @@
 
   function playerHardDrop() {
     if (isPaused) return;
+    haptic(18);
     saveState();
     while (!collide(arena, player)) {
       player.pos.y++;
@@ -658,6 +985,8 @@
     player.pos.x += dir;
     if (collide(arena, player)) {
       player.pos.x -= dir;
+    } else {
+      haptic(8);
     }
   }
 
@@ -695,6 +1024,7 @@
         return;
       }
     }
+    haptic(12);
   }
 
   function rotate(matrix, dir) {
@@ -715,7 +1045,7 @@
       dropCounter += deltaTime;
       const effectiveInterval = baseSpeed / speedMultiplier;
       if (dropCounter > effectiveInterval) {
-        playerDrop();
+        playerDrop(false);
       }
     }
 
@@ -725,15 +1055,17 @@
 
   function updateScore() {
     document.getElementById('score').innerText = player.score;
+    document.getElementById('score-mobile').innerText = player.score;
   }
 
+  // 鍵盤操作
   document.addEventListener('keydown', event => {
     if (event.keyCode === 37) playerMove(-1);
     else if (event.keyCode === 39) playerMove(1);
-    else if (event.keyCode === 40) playerDrop();
+    else if (event.keyCode === 40) playerDrop(true);
     else if (event.keyCode === 38) playerRotate(1);
     else if (event.keyCode === 32) {
-      event.preventDefault(); // 防止空白鍵滾動頁面
+      event.preventDefault();
       playerHardDrop();
     }
     else if (event.keyCode === 90 || event.keyCode === 122) undo();
@@ -741,31 +1073,181 @@
     else if (event.keyCode === 70 || event.keyCode === 102) toggleFreeze();
   });
 
+  // 狀態切換與 UI 同步
   const pauseBtn = document.getElementById('btn-pause');
   const freezeBtn = document.getElementById('btn-freeze');
   const undoBtn = document.getElementById('btn-undo');
+  const mPauseBtn = document.getElementById('m-btn-pause');
+  const mFreezeBtn = document.getElementById('m-btn-freeze');
+  const mUndoBtn = document.getElementById('m-btn-undo');
+  const togglePadBtn = document.getElementById('btn-toggle-pad');
+  const touchPad = document.getElementById('touch-pad');
+  const statusBadge = document.getElementById('status-badge');
   const speedSlider = document.getElementById('speed-slider');
   const speedVal = document.getElementById('speed-val');
 
+  function updateStatusBadge() {
+    if (isPaused) {
+      statusBadge.innerText = '⏸ 已暫停';
+      statusBadge.classList.add('visible');
+    } else if (isFrozen) {
+      statusBadge.innerText = '☁️ 靜止漂浮中';
+      statusBadge.classList.add('visible');
+    } else {
+      statusBadge.classList.remove('visible');
+    }
+  }
+
   function togglePause() {
     isPaused = !isPaused;
+    haptic(15);
     pauseBtn.classList.toggle('active', isPaused);
     pauseBtn.querySelector('.btn-icon').innerText = isPaused ? '▶' : '⏸';
+    mPauseBtn.classList.toggle('active', isPaused);
+    mPauseBtn.innerText = isPaused ? '▶' : '⏸';
+    updateStatusBadge();
   }
 
   function toggleFreeze() {
     isFrozen = !isFrozen;
+    haptic(15);
     freezeBtn.classList.toggle('active', isFrozen);
+    mFreezeBtn.classList.toggle('active', isFrozen);
+    updateStatusBadge();
   }
 
   pauseBtn.addEventListener('click', togglePause);
+  mPauseBtn.addEventListener('click', togglePause);
   freezeBtn.addEventListener('click', toggleFreeze);
+  mFreezeBtn.addEventListener('click', toggleFreeze);
   undoBtn.addEventListener('click', undo);
+  mUndoBtn.addEventListener('click', undo);
+
+  togglePadBtn.addEventListener('click', () => {
+    const shown = touchPad.classList.toggle('force-show');
+    togglePadBtn.classList.toggle('active', shown);
+  });
 
   speedSlider.addEventListener('input', (e) => {
     speedMultiplier = parseFloat(e.target.value);
     speedVal.innerText = speedMultiplier.toFixed(1);
   });
+
+  // 虛擬觸控按鍵（支援長按連發 DAS/ARR）
+  const REPEAT_ACTIONS = {
+    left: () => playerMove(-1),
+    right: () => playerMove(1),
+    down: () => playerDrop(true),
+  };
+
+  const SINGLE_ACTIONS = {
+    rotate: () => playerRotate(1),
+    drop: () => playerHardDrop(),
+  };
+
+  document.querySelectorAll('.t-btn').forEach(btn => {
+    const action = btn.dataset.action;
+    let delayTimer = null;
+    let repeatTimer = null;
+
+    const clearTimers = () => {
+      clearTimeout(delayTimer);
+      clearInterval(repeatTimer);
+      delayTimer = null;
+      repeatTimer = null;
+      btn.classList.remove('pressed');
+    };
+
+    const startPress = (e) => {
+      e.preventDefault();
+      clearTimers();
+      btn.classList.add('pressed');
+
+      if (REPEAT_ACTIONS[action]) {
+        REPEAT_ACTIONS[action]();
+        delayTimer = setTimeout(() => {
+          repeatTimer = setInterval(REPEAT_ACTIONS[action], 75);
+        }, 190);
+      } else if (SINGLE_ACTIONS[action]) {
+        SINGLE_ACTIONS[action]();
+      }
+    };
+
+    btn.addEventListener('pointerdown', startPress);
+    btn.addEventListener('pointerup', clearTimers);
+    btn.addEventListener('pointerleave', clearTimers);
+    btn.addEventListener('pointercancel', clearTimers);
+  });
+
+  // 畫布手勢控制（左右拖曳平移、輕點旋轉、慢下滑緩降、快下滑瞬落）
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let lastStepX = 0;
+  let lastStepY = 0;
+  let touchStartTime = 0;
+  let hasMoved = false;
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    lastStepX = t.clientX;
+    lastStepY = t.clientY;
+    touchStartTime = performance.now();
+    hasMoved = false;
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    const rect = canvas.getBoundingClientRect();
+    const cellW = rect.width / 12;
+    const cellH = rect.height / 20;
+
+    const dx = t.clientX - lastStepX;
+    const dy = t.clientY - lastStepY;
+
+    if (Math.abs(dx) >= cellW * 0.85) {
+      const steps = Math.trunc(dx / (cellW * 0.85));
+      const dir = steps > 0 ? 1 : -1;
+      for (let i = 0; i < Math.abs(steps); i++) {
+        playerMove(dir);
+      }
+      lastStepX += steps * (cellW * 0.85);
+      hasMoved = true;
+    }
+
+    if (dy >= cellH * 1.1) {
+      const steps = Math.trunc(dy / (cellH * 1.1));
+      for (let i = 0; i < steps; i++) {
+        playerDrop(true);
+      }
+      lastStepY += steps * (cellH * 1.1);
+      hasMoved = true;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    const totalDx = t.clientX - touchStartX;
+    const totalDy = t.clientY - touchStartY;
+    const elapsed = performance.now() - touchStartTime;
+
+    // 輕點畫布 -> 旋轉方塊
+    if (!hasMoved && Math.abs(totalDx) < 14 && Math.abs(totalDy) < 14 && elapsed < 260) {
+      playerRotate(1);
+      return;
+    }
+
+    // 快速向下滑動 -> 瞬落安放
+    if (totalDy > 65 && Math.abs(totalDy) > Math.abs(totalDx) * 1.6 && elapsed < 240) {
+      playerHardDrop();
+    }
+  }, { passive: false });
 
   // 啟動遊戲
   playerReset();
